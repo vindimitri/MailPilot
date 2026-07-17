@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from dataclasses import dataclass
 
 from mailpilot.config.settings import Settings, get_settings
@@ -21,7 +23,11 @@ class ServiceContainer:
 def build_container(settings: Settings | None = None) -> ServiceContainer:
     settings = settings or get_settings()
 
-    mail = GraphMailProvider()
+    mail = GraphMailProvider(
+        client_id=settings.graph_client_id,
+        tenant_id=settings.graph_tenant_id,
+        cache_path=Path(settings.graph_token_cache_path),
+    )
     llm = OllamaProvider(
         base_url=settings.ollama_base_url,
         default_model=settings.ollama_model,

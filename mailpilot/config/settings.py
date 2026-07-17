@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     graph_client_id: str = Field(default="", alias="GRAPH_CLIENT_ID")
     graph_client_secret: str = Field(default="", alias="GRAPH_CLIENT_SECRET")
     graph_tenant_id: str = Field(default="common", alias="GRAPH_TENANT_ID")
+    graph_token_cache_path: str = Field(
+        default=".mailpilot_msal_cache.json",
+        alias="GRAPH_TOKEN_CACHE_PATH",
+    )
 
     # Infrastructure – wired in Phase 2
     database_url: str = Field(

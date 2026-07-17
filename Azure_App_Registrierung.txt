@@ -1,0 +1,137 @@
+MailPilot – Azure App registrieren (Microsoft Graph)
+=====================================================
+
+Du brauchst KEINEN Azure-Server und KEIN IONOS.
+Du registrierst nur eine App bei Microsoft, damit MailPilot
+Mails über die Graph API lesen darf.
+
+
+Voraussetzung
+-------------
+- Microsoft-Konto mit E-Mail (z. B. @live.de, @outlook.de)
+- Browser: https://portal.azure.com
+- Mit dem Konto anmelden, dessen Posteingang gelesen werden soll
+
+
+Schritt 1: App-Registrierung öffnen
+------------------------------------
+1. https://portal.azure.com öffnen und anmelden
+2. Oben in der Suchleiste eingeben: App-Registrierungen
+3. "App-Registrierungen" (Microsoft Entra ID) auswählen
+4. Auf "+ Neue Registrierung" klicken
+
+
+Schritt 2: App anlegen
+----------------------
+Name:                          MailPilot
+
+Unterstützte Kontotypen:       "Nur persönliche Microsoft-Konten"
+                               (Personal Microsoft accounts only)
+                               -> für @live.de, @hotmail.com, @outlook.de
+
+Umleitungs-URI:                LEER LASSEN (nicht nötig für MailPilot)
+
+-> "Registrieren" klicken
+
+
+Schritt 3: Client-ID kopieren
+-----------------------------
+Auf der Übersichtsseite der App:
+
+   Anwendungs-ID (Client) / Application (client) ID
+
+Das ist eine lange Zeichenkette, z. B.:
+   a1b2c3d4-e5f6-7890-abcd-ef1234567890
+
+-> Kopieren und notieren (kommt in die .env-Datei)
+
+
+Schritt 4: Öffentliche Clientflows erlauben
+-------------------------------------------
+1. Links im Menü: "Authentifizierung" / "Authentication"
+2. Nach unten scrollen zu "Erweiterte Einstellungen"
+3. "Öffentliche Clientflows zulassen" / "Allow public client flows"
+   -> auf "Ja" stellen
+4. "Speichern" / "Save"
+
+WICHTIG: Ohne diesen Schritt funktioniert der Login aus MailPilot nicht!
+
+
+Schritt 5: Mail.Read erlauben
+-----------------------------
+1. Links im Menü: "API-Berechtigungen" / "API permissions"
+2. "+ Berechtigung hinzufügen" / "+ Add a permission"
+3. "Microsoft Graph" auswählen
+4. "Delegierte Berechtigungen" / "Delegated permissions" wählen
+   (NICHT "Anwendungsberechtigungen")
+5. Folgende Berechtigungen anhaken:
+   - Mail.Read        (Mails lesen)
+   - User.Read        (Profil – oft schon vorhanden)
+6. "Berechtigungen hinzufügen" / "Add permissions"
+
+Hinweis: "Administratorzustimmung erteilen" ist bei privaten Konten
+oft ausgegraut – das ist normal. Du erlaubst den Zugriff beim
+ersten Login selbst im Browser.
+
+
+Schritt 6: Client-ID in .env eintragen
+---------------------------------------
+Im Projektordner MailPilot (PowerShell):
+
+   cd C:\Users\user\Documents\MailPilot
+   copy .env.example .env
+   notepad .env
+
+In der .env-Datei eintragen:
+
+   GRAPH_CLIENT_ID=deine-kopierte-client-id-hier
+   GRAPH_TENANT_ID=common
+
+Speichern und Notepad schließen.
+
+GRAPH_CLIENT_SECRET kann leer bleiben.
+Passwort und Client-ID NIEMALS im Chat oder Git teilen!
+
+
+Schritt 7: Test ausführen
+-------------------------
+   pip install -r requirements.txt
+   python tests\test_graph_read.py
+
+Beim ERSTEN Mal:
+1. In der Konsole erscheint ein Code und ein Link
+   (z. B. https://microsoft.com/devicelogin)
+2. Link im Browser öffnen
+3. Code aus der Konsole eingeben
+4. Mit dem Microsoft-Mail-Konto anmelden
+5. Berechtigungen akzeptieren ("Mail lesen")
+
+Danach werden die neuesten Mails aus dem Posteingang angezeigt.
+
+Beim nächsten Mal meist kein erneuter Login nötig
+(Token wird in .mailpilot_msal_cache.json gespeichert).
+
+
+Checkliste
+----------
+[ ] App "MailPilot" registriert
+[ ] Kontotyp: Nur persönliche Microsoft-Konten
+[ ] Öffentliche Clientflows = Ja
+[ ] Mail.Read + User.Read (delegiert) hinzugefügt
+[ ] Client-ID in .env eingetragen
+[ ] python tests\test_graph_read.py erfolgreich
+
+
+Häufige Fehler
+--------------
+Fehler: "GRAPH_CLIENT_ID is not set"
+  -> .env anlegen und Client-ID eintragen
+
+Login schlägt fehl
+  -> Schritt 4 prüfen: Öffentliche Clientflows = Ja
+
+Keine Mails sichtbar
+  -> Mit dem Konto anmelden, das den Posteingang hat
+
+Falscher Kontotyp bei Registrierung
+  -> App neu anlegen mit "Nur persönliche Microsoft-Konten"
